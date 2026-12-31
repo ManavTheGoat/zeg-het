@@ -1,0 +1,315 @@
+# meet | Meeting people
+Hi, how are you? | Hoi, hoe gaat het?
+I'm fine, thanks. And you? | Goed, dank je. En met jou?
+What's your name? | Hoe heet je?
+My name is Sam. | Ik heet Sam.
+Nice to meet you. | Leuk je te ontmoeten.
+Where are you from? | Waar kom je vandaan?
+I'm from Spain. | Ik kom uit Spanje.
+Where do you live? | Waar woon je?
+I live in Amsterdam. | Ik woon in Amsterdam.
+What do you do for work? | Wat voor werk doe je?
+I'm a student. | Ik ben student.
+I work at a small company. | Ik werk bij een klein bedrijf.
+How old are you? | Hoe oud ben je?
+Do you have any brothers or sisters? | Heb je broers of zussen?
+I have one sister. | Ik heb één zus.
+How long have you been living here? | Hoe lang woon je hier al?
+I've been living here for a year. | Ik woon hier nu een jaar.
+Do you like it here? | Vind je het leuk hier?
+See you tomorrow! | Tot morgen!
+Have a nice day! | Fijne dag nog!
+# help | When you get stuck
+Sorry, I don't understand. | Sorry, ik begrijp het niet.
+Can you say that again? | Kun je dat nog een keer zeggen?
+Can you speak a bit slower? | Kun je iets langzamer praten?
+I'm learning Dutch. | Ik ben Nederlands aan het leren.
+My Dutch isn't very good yet. | Mijn Nederlands is nog niet zo goed.
+Can we speak Dutch? | Kunnen we Nederlands praten?
+What does that mean? | Wat betekent dat?
+How do you say that in Dutch? | Hoe zeg je dat in het Nederlands?
+How do you spell that? | Hoe spel je dat?
+Did I say that right? | Zei ik dat goed?
+I don't know. | Ik weet het niet.
+I don't know that word. | Ik ken dat woord niet.
+I forgot the word. | Ik ben het woord vergeten.
+Now I understand. | Nu begrijp ik het.
+Can you help me? | Kun je me helpen?
+Can you write it down? | Kun je het opschrijven?
+Wait a moment, please. | Wacht even, alsjeblieft.
+What do you mean? | Wat bedoel je?
+That's right. | Dat klopt.
+No problem. | Geen probleem.
+# pattern1 | Pattern: want, can, must
+I want this. | Ik wil dit.
+I don't want that. | Ik wil dat niet.
+Do you want this? | Wil je dit?
+I want to go home. | Ik wil naar huis.
+I don't want to go home yet. | Ik wil nog niet naar huis.
+What do you want to do? | Wat wil je doen?
+I can come tomorrow. | Ik kan morgen komen.
+I can't come tomorrow. | Ik kan morgen niet komen.
+Can you come tomorrow? | Kun je morgen komen?
+When can you come? | Wanneer kun je komen?
+I have to work today. | Ik moet vandaag werken.
+I don't have to work today. | Ik hoef vandaag niet te werken.
+Do you have to work today? | Moet je vandaag werken?
+We have to go now. | We moeten nu gaan.
+I'm going to cook tonight. | Ik ga vanavond koken.
+I'm not going to cook tonight. | Ik ga vanavond niet koken.
+Are you going to cook tonight? | Ga je vanavond koken?
+May I sit here? | Mag ik hier zitten?
+You can't park here. | Je mag hier niet parkeren.
+I would like to learn Dutch. | Ik wil graag Nederlands leren.
+# pattern2 | Pattern: yesterday and before
+I worked yesterday. | Ik heb gisteren gewerkt.
+I didn't work yesterday. | Ik heb gisteren niet gewerkt.
+Did you work yesterday? | Heb je gisteren gewerkt?
+I went to the shop yesterday. | Ik ben gisteren naar de winkel gegaan.
+Where did you go yesterday? | Waar ben je gisteren naartoe gegaan?
+I stayed home. | Ik ben thuisgebleven.
+What did you do this weekend? | Wat heb je dit weekend gedaan?
+I met up with friends. | Ik heb met vrienden afgesproken.
+Have you eaten yet? | Heb je al gegeten?
+I've already eaten. | Ik heb al gegeten.
+I haven't eaten yet. | Ik heb nog niet gegeten.
+Did you sleep well? | Heb je goed geslapen?
+I slept badly. | Ik heb slecht geslapen.
+I bought a new bike. | Ik heb een nieuwe fiets gekocht.
+Have you ever been to Utrecht? | Ben je ooit in Utrecht geweest?
+I've never been there. | Ik ben daar nog nooit geweest.
+I was at home. | Ik was thuis.
+It was really fun. | Het was heel leuk.
+I had no time. | Ik had geen tijd.
+I used to live in another city. | Ik woonde vroeger in een andere stad.
+# day | My day
+I'm getting up. | Ik sta op.
+I get up at seven. | Ik sta om zeven uur op.
+I'm going to take a shower. | Ik ga douchen.
+I'm making coffee. | Ik zet koffie.
+I'm having breakfast. | Ik ben aan het ontbijten.
+I'm going to work. | Ik ga naar mijn werk.
+I'm already late. | Ik ben al te laat.
+I'm on my way. | Ik ben onderweg.
+I'll be there in ten minutes. | Ik ben er over tien minuten.
+I'm busy right now. | Ik ben nu druk bezig.
+I'm taking a break. | Ik neem even pauze.
+I'm almost done. | Ik ben bijna klaar.
+I'm going home. | Ik ga naar huis.
+I'm home again. | Ik ben weer thuis.
+I'm tired. | Ik ben moe.
+I still have to do the laundry. | Ik moet nog de was doen.
+I'm going to clean the kitchen. | Ik ga de keuken schoonmaken.
+I'm watching a series. | Ik kijk een serie.
+I'm going to bed. | Ik ga naar bed.
+Good night, sleep well. | Welterusten, slaap lekker.
+# shop | At the supermarket
+Excuse me, where is the milk? | Pardon, waar staat de melk?
+Do you sell eggs? | Verkoopt u eieren?
+I'm looking for rice. | Ik ben op zoek naar rijst.
+How much does this cost? | Hoeveel kost dit?
+That's too expensive. | Dat is te duur.
+Is this on sale? | Is dit in de aanbieding?
+I'll take this one. | Ik neem deze.
+Would you like a bag? | Wilt u een tasje?
+No thanks, I have a bag. | Nee, dank u, ik heb een tas.
+Can I pay by card? | Kan ik met pin betalen?
+Would you like the receipt? | Wilt u de bon?
+Yes, please. | Ja, graag.
+No, that's not necessary. | Nee, dat hoeft niet.
+I'm just looking. | Ik kijk alleen even.
+Do you have this in a larger size? | Heeft u dit in een grotere maat?
+Can I try this on? | Mag ik dit passen?
+It doesn't fit. | Het past niet.
+I'd like to return this. | Ik wil dit graag terugbrengen.
+Are you in line? | Staat u in de rij?
+What time do you close? | Hoe laat gaat u dicht?
+# eat | Eating and drinking
+A table for two, please. | Een tafel voor twee, alstublieft.
+Can I see the menu? | Mag ik de kaart zien?
+I'd like a coffee, please. | Ik wil graag een koffie.
+Can I have a glass of water? | Mag ik een glas water?
+What do you recommend? | Wat raadt u aan?
+I don't eat meat. | Ik eet geen vlees.
+Is there meat in this? | Zit hier vlees in?
+I'm allergic to nuts. | Ik ben allergisch voor noten.
+I'll have the soup. | Ik neem de soep.
+Enjoy your meal! | Eet smakelijk!
+It tastes good. | Het smaakt goed.
+It's too spicy for me. | Het is te pittig voor mij.
+Can we order? | Kunnen we bestellen?
+Can I have the bill? | Mag ik de rekening?
+We'd like to pay separately. | We willen graag apart betalen.
+Keep the change. | Laat de rest maar zitten.
+I'm hungry. | Ik heb honger.
+I'm thirsty. | Ik heb dorst.
+Shall we get something to eat? | Zullen we iets gaan eten?
+What would you like to drink? | Wat wil je drinken?
+# travel | Getting around
+Where is the station? | Waar is het station?
+How do I get to the centre? | Hoe kom ik in het centrum?
+Go straight ahead. | Ga rechtdoor.
+Turn left at the traffic lights. | Ga bij het stoplicht linksaf.
+It's on the right. | Het is aan de rechterkant.
+Is it far? | Is het ver?
+It's a five-minute walk. | Het is vijf minuten lopen.
+Which platform does the train leave from? | Van welk spoor vertrekt de trein?
+What time does the train leave? | Hoe laat vertrekt de trein?
+Does this train stop in Leiden? | Stopt deze trein in Leiden?
+Do I have to change trains? | Moet ik overstappen?
+The train is delayed. | De trein heeft vertraging.
+I missed the train. | Ik heb de trein gemist.
+Is this seat free? | Is deze plek vrij?
+Where can I check in? | Waar kan ik inchecken?
+I forgot to check out. | Ik ben vergeten uit te checken.
+I'm going by bike. | Ik ga met de fiets.
+My tyre is flat. | Mijn band is lek.
+Where can I park my bike? | Waar kan ik mijn fiets neerzetten?
+I'm lost. | Ik ben verdwaald.
+# time | Time and plans
+What time is it? | Hoe laat is het?
+It's three o'clock. | Het is drie uur.
+It's half past three. | Het is half vier.
+It's quarter past nine. | Het is kwart over negen.
+It's ten to eight. | Het is tien voor acht.
+What day is it today? | Welke dag is het vandaag?
+Today is Monday. | Vandaag is het maandag.
+Do you have time this weekend? | Heb je dit weekend tijd?
+Shall we meet up on Friday? | Zullen we vrijdag afspreken?
+What time shall we meet? | Hoe laat zullen we afspreken?
+Eight o'clock works for me. | Acht uur is goed voor mij.
+I can't make it on Friday. | Vrijdag kan ik niet.
+Maybe next week. | Misschien volgende week.
+I'll let you know. | Ik laat het je weten.
+I'm looking forward to it. | Ik heb er zin in.
+I'll be a bit later. | Ik kom iets later.
+Sorry I'm late. | Sorry dat ik te laat ben.
+See you soon! | Tot snel!
+See you next week. | Tot volgende week.
+How long does it take? | Hoe lang duurt het?
+# work | At work
+I have a meeting at ten. | Ik heb om tien uur een vergadering.
+I work from home on Fridays. | Ik werk op vrijdag thuis.
+Can you send me an email? | Kun je me een mail sturen?
+I'll send it today. | Ik stuur het vandaag.
+I have a question. | Ik heb een vraag.
+Can I ask you something? | Mag ik je iets vragen?
+I'll take a look at it. | Ik zal ernaar kijken.
+It isn't finished yet. | Het is nog niet af.
+It has to be finished by Friday. | Het moet vrijdag af zijn.
+Who is responsible for this? | Wie is hier verantwoordelijk voor?
+Good idea! | Goed idee!
+I agree with you. | Ik ben het met je eens.
+I don't agree with that. | Daar ben ik het niet mee eens.
+Shall we have lunch? | Zullen we gaan lunchen?
+Do you want coffee too? | Wil je ook koffie?
+I'm off tomorrow. | Ik ben morgen vrij.
+I'm calling in sick today. | Ik meld me vandaag ziek.
+My computer isn't working. | Mijn computer doet het niet.
+I'm looking for a job. | Ik ben op zoek naar een baan.
+I start next month. | Ik begin volgende maand.
+# home | Home and neighbours
+I'm looking for a room. | Ik zoek een kamer.
+How much is the rent? | Hoeveel is de huur?
+Is that including gas and electricity? | Is dat inclusief gas en licht?
+When can I see the flat? | Wanneer kan ik de woning bekijken?
+I've just moved. | Ik ben net verhuisd.
+I'm your new neighbour. | Ik ben je nieuwe buur.
+The heating isn't working. | De verwarming doet het niet.
+The tap is leaking. | De kraan lekt.
+Can someone come and look at it? | Kan er iemand naar komen kijken?
+I've lost my key. | Ik ben mijn sleutel kwijt.
+Can you turn the music down? | Kun je de muziek zachter zetten?
+Do you have a parcel for me? | Heb je een pakketje voor mij?
+When is the rubbish collected? | Wanneer wordt het vuilnis opgehaald?
+Where should I put this? | Waar moet ik dit neerzetten?
+Come in! | Kom binnen!
+Make yourself at home. | Doe alsof je thuis bent.
+Can you close the door? | Kun je de deur dichtdoen?
+Can you turn the light on? | Kun je het licht aandoen?
+It's cold in here. | Het is hier koud.
+What's the wifi password? | Wat is het wifiwachtwoord?
+# health | Doctor and pharmacy
+I don't feel well. | Ik voel me niet lekker.
+I'm ill. | Ik ben ziek.
+I have a headache. | Ik heb hoofdpijn.
+My throat hurts. | Ik heb keelpijn.
+I have a fever. | Ik heb koorts.
+It hurts here. | Het doet hier pijn.
+How long have you had this? | Hoe lang heeft u hier al last van?
+Since yesterday. | Sinds gisteren.
+I'd like to make an appointment. | Ik wil graag een afspraak maken.
+Can I come today? | Kan ik vandaag langskomen?
+I have an appointment at two. | Ik heb om twee uur een afspraak.
+Where is the nearest pharmacy? | Waar is de dichtstbijzijnde apotheek?
+Do you have something for a cough? | Heeft u iets tegen hoest?
+How often do I have to take this? | Hoe vaak moet ik dit innemen?
+Twice a day after meals. | Twee keer per dag na het eten.
+I have health insurance. | Ik heb een zorgverzekering.
+Call an ambulance! | Bel een ambulance!
+I need help. | Ik heb hulp nodig.
+Get well soon! | Beterschap!
+I'm feeling better now. | Ik voel me nu beter.
+# feel | Opinions and feelings
+What do you think of it? | Wat vind je ervan?
+I think it's beautiful. | Ik vind het mooi.
+I don't like it. | Ik vind het niet leuk.
+I think so. | Ik denk het wel.
+I don't think so. | Ik denk het niet.
+You're right. | Je hebt gelijk.
+It depends. | Dat hangt ervan af.
+I'm not sure. | Ik weet het niet zeker.
+I don't mind. | Het maakt mij niet uit.
+That's a pity. | Wat jammer.
+How nice! | Wat leuk!
+Really? | Echt waar?
+I'm happy. | Ik ben blij.
+I'm a bit nervous. | Ik ben een beetje zenuwachtig.
+I'm worried. | Ik maak me zorgen.
+Don't worry about it. | Maak je geen zorgen.
+I'm proud of you. | Ik ben trots op je.
+I don't feel like it. | Ik heb er geen zin in.
+I find Dutch difficult but fun. | Ik vind Nederlands moeilijk, maar leuk.
+It's going better and better. | Het gaat steeds beter.
+# free | Free time and small talk
+What do you like to do? | Wat doe je graag?
+I like playing sports. | Ik sport graag.
+I go to the gym three times a week. | Ik ga drie keer per week naar de sportschool.
+I like listening to music. | Ik luister graag naar muziek.
+What kind of music do you like? | Van wat voor muziek hou je?
+I like to cook. | Ik kook graag.
+I'm reading a good book. | Ik ben een goed boek aan het lezen.
+Have you seen that film? | Heb je die film gezien?
+Shall we go to the cinema? | Zullen we naar de bioscoop gaan?
+Do you want to come along? | Wil je mee?
+Nice weather today! | Lekker weer vandaag!
+It's raining again. | Het regent weer.
+It's very windy. | Het waait hard.
+Do you have plans for tonight? | Heb je plannen voor vanavond?
+Any plans for the holidays? | Heb je plannen voor de vakantie?
+I'm going on holiday next month. | Ik ga volgende maand op vakantie.
+Happy birthday! | Gefeliciteerd met je verjaardag!
+Cheers! | Proost!
+Can I have your number? | Mag ik je nummer?
+Say hi to your family. | Doe de groeten aan je familie.
+# link | Longer sentences
+I'm learning Dutch because I want to live here. | Ik leer Nederlands omdat ik hier wil wonen.
+I'd like to come, but I have to work. | Ik wil graag komen, maar ik moet werken.
+If it rains, I'll take the bus. | Als het regent, neem ik de bus.
+When I get home, I'll call you. | Als ik thuiskom, bel ik je.
+I think he's already home. | Ik denk dat hij al thuis is.
+I don't know if she's coming. | Ik weet niet of ze komt.
+I hope it goes well. | Ik hoop dat het goed gaat.
+First I'm going to eat, then I'll go to the gym. | Eerst ga ik eten, daarna ga ik naar de sportschool.
+I was tired, so I went to bed early. | Ik was moe, dus ik ging vroeg naar bed.
+Do you know where the toilet is? | Weet je waar het toilet is?
+Could you tell me what time it starts? | Kun je me vertellen hoe laat het begint?
+I've been learning Dutch for three months. | Ik leer al drie maanden Nederlands.
+The more I practise, the easier it gets. | Hoe meer ik oefen, hoe makkelijker het wordt.
+I understand more than I can say. | Ik begrijp meer dan ik kan zeggen.
+I'm trying to speak Dutch every day. | Ik probeer elke dag Nederlands te praten.
+That's the man I work with. | Dat is de man met wie ik werk.
+I prefer tea to coffee. | Ik drink liever thee dan koffie.
+It's cheaper than I thought. | Het is goedkoper dan ik dacht.
+As far as I know, it's open. | Voor zover ik weet, is het open.
+By the way, what are you doing tomorrow? | Wat doe je morgen trouwens?
