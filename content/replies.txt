@@ -1,0 +1,120 @@
+? Hoe heet je? | What's your name?
+Ik heet Sam. | My name is Sam.
+Mijn naam is Sam, en jij? | My name is Sam, and you?
+? Hoe gaat het met je? | How are you?
+Goed, dank je. En met jou? | Fine, thanks. And you?
+Het gaat wel, ik ben een beetje moe. | I'm okay, I'm a bit tired.
+? Waar kom je vandaan? | Where are you from?
+Ik kom uit Spanje. | I'm from Spain.
+Ik kom uit een klein dorp. | I'm from a small village.
+? Waar woon je? | Where do you live?
+Ik woon in Amsterdam. | I live in Amsterdam.
+Ik woon vlak bij het station. | I live close to the station.
+? Wat voor werk doe je? | What do you do for work?
+Ik ben student. | I'm a student.
+Ik werk in een winkel. | I work in a shop.
+? Spreek je Nederlands? | Do you speak Dutch?
+Een beetje. | A little.
+Ja, maar niet zo snel, alsjeblieft. | Yes, but not so fast, please.
+? Waarom leer je Nederlands? | Why are you learning Dutch?
+Omdat ik hier wil wonen. | Because I want to live here.
+Omdat ik het een leuke taal vind. | Because I think it's a fun language.
+? Hoe lang leer je al Nederlands? | How long have you been learning Dutch?
+Sinds een maand. | For a month.
+Ik ben net begonnen. | I've just started.
+? Zullen we Engels praten? | Shall we speak English?
+Nee, liever Nederlands. Ik wil oefenen. | No, Dutch please. I want to practise.
+Ja, dat is makkelijker voor mij. | Yes, that's easier for me.
+? Hoe laat is het? | What time is it?
+Het is half vier. | It's half past three.
+Dat weet ik niet, ik heb geen horloge. | I don't know, I don't have a watch.
+? Wat wil je drinken? | What would you like to drink?
+Ik wil graag een koffie. | I'd like a coffee, please.
+Een glas water, alsjeblieft. | A glass of water, please.
+? Heb je honger? | Are you hungry?
+Ja, ik heb nog niet gegeten. | Yes, I haven't eaten yet.
+Nee, ik heb al gegeten. | No, I've already eaten.
+? Smaakt het? | Does it taste good?
+Ja, het is heel lekker. | Yes, it's very tasty.
+Ja, maar het is een beetje pittig. | Yes, but it's a bit spicy.
+? Wilt u een tasje? | Would you like a bag?
+Nee, dank u, ik heb een tas. | No thanks, I have a bag.
+Ja, graag. | Yes, please.
+? Wilt u de bon? | Would you like the receipt?
+Nee, dat hoeft niet. | No, that's not necessary.
+Ja, doe maar. | Yes, go ahead.
+? Kan ik u helpen? | Can I help you?
+Ja, ik ben op zoek naar rijst. | Yes, I'm looking for rice.
+Nee, dank u, ik kijk alleen even. | No thanks, I'm just looking.
+? Betaalt u met pin of contant? | Are you paying by card or cash?
+Met pin, alstublieft. | By card, please.
+Contant, als dat kan. | Cash, if that's possible.
+? Wat ga je vandaag doen? | What are you going to do today?
+Ik moet vandaag werken. | I have to work today.
+Ik ga naar de sportschool. | I'm going to the gym.
+? Wat heb je gisteren gedaan? | What did you do yesterday?
+Ik ben thuisgebleven. | I stayed home.
+Ik heb met vrienden afgesproken. | I met up with friends.
+? Heb je lekker geslapen? | Did you sleep well?
+Ja, heel goed, dank je. | Yes, very well, thanks.
+Nee, niet zo goed. | No, not so well.
+? Hoe was je weekend? | How was your weekend?
+Heel leuk, ik was in Utrecht. | Really nice, I was in Utrecht.
+Rustig, ik heb veel geslapen. | Quiet, I slept a lot.
+? Heb je zin om mee te gaan? | Do you feel like coming along?
+Ja, leuk! Hoe laat? | Yes, nice! What time?
+Sorry, ik heb geen tijd. | Sorry, I don't have time.
+? Hoe laat zullen we afspreken? | What time shall we meet?
+Om acht uur, is dat goed? | At eight, is that okay?
+Later is beter voor mij. | Later is better for me.
+? Kun je morgen komen? | Can you come tomorrow?
+Ja, morgen kan ik. | Yes, I can do tomorrow.
+Nee, morgen moet ik werken. | No, I have to work tomorrow.
+? Waar ben je? | Where are you?
+Ik ben onderweg. | I'm on my way.
+Ik ben er over tien minuten. | I'll be there in ten minutes.
+? Hoe kom je hier? | How are you getting here?
+Ik ga met de fiets. | I'm going by bike.
+Ik neem de trein. | I'm taking the train.
+? Is deze plek vrij? | Is this seat free?
+Ja, ga zitten. | Yes, have a seat.
+Nee, sorry, die is bezet. | No, sorry, it's taken.
+? Weet u waar het station is? | Do you know where the station is?
+Ja, ga hier rechtdoor. | Yes, go straight ahead here.
+Sorry, ik ken de weg hier niet. | Sorry, I don't know my way around here.
+? Wat doe je graag in je vrije tijd? | What do you like to do in your free time?
+Ik kook graag. | I like to cook.
+Ik luister veel naar muziek. | I listen to music a lot.
+? Heb je broers of zussen? | Do you have any brothers or sisters?
+Ja, ik heb één zus. | Yes, I have one sister.
+Nee, ik ben enig kind. | No, I'm an only child.
+? Vind je het leuk in Nederland? | Do you like it in the Netherlands?
+Ja, maar het regent te veel. | Yes, but it rains too much.
+Ja, de mensen zijn aardig. | Yes, the people are kind.
+? Wat vind je van het eten hier? | What do you think of the food here?
+Ik vind de kaas heel lekker. | I really like the cheese.
+Het is anders dan thuis. | It's different from home.
+? Wat vind je van het weer? | What do you think of the weather?
+Het is te koud voor mij. | It's too cold for me.
+Lekker, eindelijk zon! | Nice, sun at last!
+? Wat is er aan de hand? | What's the matter?
+Ik voel me niet lekker. | I don't feel well.
+Ik ben mijn sleutel kwijt. | I've lost my key.
+? Waar heeft u last van? | What's bothering you?
+Ik heb hoofdpijn. | I have a headache.
+Ik heb sinds gisteren koorts. | I've had a fever since yesterday.
+? Begrijp je het? | Do you understand?
+Ja, nu begrijp ik het. | Yes, now I understand.
+Nee, kun je dat nog een keer zeggen? | No, can you say that again?
+? Kun je me even helpen? | Can you help me for a moment?
+Ja, natuurlijk. | Yes, of course.
+Een momentje, ik kom eraan. | One moment, I'm coming.
+? Wat zijn je plannen voor het weekend? | What are your plans for the weekend?
+Ik heb nog geen plannen. | I don't have any plans yet.
+Ik ga naar een verjaardag. | I'm going to a birthday party.
+? Zie ik je volgende week? | Will I see you next week?
+Ja, tot volgende week! | Yes, see you next week!
+Dat weet ik nog niet, ik laat het je weten. | I don't know yet, I'll let you know.
+? Hoeveel talen spreek je? | How many languages do you speak?
+Twee, Engels en Spaans. | Two, English and Spanish.
+Drie, maar Nederlands nog niet zo goed. | Three, but Dutch not so well yet.

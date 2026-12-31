@@ -55,7 +55,12 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
     }
 
-    @Override protected void onStop() { super.onStop(); bridge.stopRecorder(); js("window.onHide && window.onHide()"); }
+    @Override protected void onActivityResult(int request, int result, android.content.Intent data) {
+        super.onActivityResult(request, result, data);
+        bridge.onFilePicked(request, result == RESULT_OK && data != null ? data.getData() : null);
+    }
+
+    @Override protected void onStop() { super.onStop(); bridge.stopRecorder(); bridge.cancelListening(); js("window.onHide && window.onHide()"); }
 
     @Override protected void onResume() { super.onResume(); js("window.onShow && window.onShow()"); }
 

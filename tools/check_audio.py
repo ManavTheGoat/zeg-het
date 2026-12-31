@@ -1,5 +1,5 @@
 """Transcribe the Dutch clips and list those that don't match their text.
-  python tools/check_audio.py pim|ronnie     (needs faster-whisper)
+  python tools/check_audio.py pim|ronnie [ID-PREFIX]     (needs faster-whisper)
 Clips are joined into chunks of about 28 s, so one model pass covers many."""
 import difflib, importlib.util, pathlib, re, subprocess, sys
 import numpy as np
@@ -8,7 +8,8 @@ spec = importlib.util.spec_from_file_location("bc", pathlib.Path(__file__).with_
 bc = importlib.util.module_from_spec(spec); spec.loader.exec_module(bc)
 v = sys.argv[1]; SR = 16000
 norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("é", "e").replace("-", " ")).strip()
-items = [i for p in bc.packs() for i in p["items"]]
+items = bc.items_for(v)
+if len(sys.argv) > 2: items = [i for i in items if i["id"].startswith(sys.argv[2])]
 def pcm(i):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(bc.ASSETS / "audio" / v / f"{i['id']}.ogg"), "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"], capture_output=True, check=True)
     return np.frombuffer(r.stdout, np.int16).astype(np.float32) / 32768

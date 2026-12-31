@@ -5,6 +5,8 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.media.*;
 import android.os.*;
+import android.net.Uri;
+import android.speech.*;
 import android.speech.tts.*;
 import android.util.AtomicFile;
 import android.webkit.JavascriptInterface;
@@ -119,6 +121,112 @@ public class Bridge {
         return ok;
     }
 
+    // ---- speech check: the phone's speech service writes down what it hears ----
+    private SpeechRecognizer recognizer;
+    private String listenId;
+
+    @JavascriptInterface public boolean canListen() { return SpeechRecognizer.isRecognitionAvailable(act); }
+
+    @JavascriptInterface public void listen(String id) {
+        main.post(() -> {
+            if (act.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                act.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 2);
+                reply(id, "error", "permission");
+                return;
+            }
+            stopClip();
+            stopRecorder();
+            cancelListening();
+            listenId = id;
+            try {
+                recognizer = SpeechRecognizer.createSpeechRecognizer(act);
+                recognizer.setRecognitionListener(new Ear(id));
+                recognizer.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "nl-NL")
+                        .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5));
+            } catch (RuntimeException e) { endListening(id, "error", "busy"); }
+        });
+    }
+
+    private final class Ear implements RecognitionListener {
+        private final String id;
+        Ear(String id) { this.id = id; }
+        @Override public void onBeginningOfSpeech() { if (id.equals(listenId)) act.js("window.onSpeaking && window.onSpeaking()"); }
+        @Override public void onResults(Bundle b) {
+            ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            if (r == null || r.isEmpty() || r.get(0).trim().isEmpty()) endListening(id, "error", "silence");
+            else endListening(id, "heard", new JSONArray(r));
+        }
+        @Override public void onError(int e) {
+            endListening(id, "error", e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "silence"
+                    : e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER ? "network"
+                    : e == 12 || e == 13 ? "language" // not supported / not downloaded, Android 12 and up
+                    : e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "service-permission" : "busy");
+        }
+        @Override public void onReadyForSpeech(Bundle b) {}
+        @Override public void onRmsChanged(float v) {}
+        @Override public void onBufferReceived(byte[] b) {}
+        @Override public void onEndOfSpeech() {}
+        @Override public void onPartialResults(Bundle b) {}
+        @Override public void onEvent(int t, Bundle b) {}
+    }
+
+    /** Some speech services report twice, so only the first answer counts. */
+    private void endListening(String id, String key, Object value) {
+        if (!id.equals(listenId)) return;
+        listenId = null;
+        if (recognizer != null) { recognizer.destroy(); recognizer = null; }
+        reply(id, key, value);
+    }
+
+    void cancelListening() { if (listenId != null) endListening(listenId, "error", "cancelled"); }
+
+    /** Silence everything that belongs to the current card. */
+    @JavascriptInterface public void hush() { main.post(() -> { stopClip(); cancelListening(); }); }
+
+    // ---- backup file ----
+    private static final int SAVE_COPY = 10, OPEN_COPY = 11, MAX_BACKUP = 20_000_000;
+    private String fileId = "";
+
+    @JavascriptInterface public void saveCopy(String id, String name) {
+        pickFile(id, SAVE_COPY, new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, name));
+    }
+
+    // Any type: many phones don't label .json files correctly.
+    @JavascriptInterface public void openCopy(String id) { pickFile(id, OPEN_COPY, new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")); }
+
+    private void pickFile(String id, int request, Intent i) {
+        main.post(() -> {
+            fileId = id;
+            try { act.startActivityForResult(i.addCategory(Intent.CATEGORY_OPENABLE), request); }
+            catch (ActivityNotFoundException e) { reply(id, "error", "no-files-app"); }
+        });
+    }
+
+    void onFilePicked(int request, Uri uri) {
+        String id = fileId;
+        if (uri == null) { reply(id, "error", "cancelled"); return; }
+        new Thread(() -> { // the file may live in the cloud
+            try {
+                if (request == SAVE_COPY) {
+                    try (OutputStream out = act.getContentResolver().openOutputStream(uri, "wt")) { out.write(load().getBytes(StandardCharsets.UTF_8)); }
+                    reply(id, "ok", true);
+                } else if (request == OPEN_COPY) {
+                    ByteArrayOutputStream all = new ByteArrayOutputStream();
+                    try (InputStream in = act.getContentResolver().openInputStream(uri)) {
+                        byte[] buf = new byte[65536];
+                        for (int n; (n = in.read(buf)) > 0; ) {
+                            all.write(buf, 0, n);
+                            if (all.size() > MAX_BACKUP) throw new IOException("too large");
+                        }
+                    }
+                    reply(id, "text", new String(all.toByteArray(), StandardCharsets.UTF_8));
+                }
+            } catch (IOException | RuntimeException e) { reply(id, "error", "file"); }
+        }).start();
+    }
+
     // ---- the phone's own voice, for the learner's sentences ----
     @JavascriptInterface public void speakToFile(String id, String text, String lang, String name) {
         main.post(() -> withTts(() -> {
@@ -202,6 +310,7 @@ public class Bridge {
 
     void close() {
         stopClip();
+        cancelListening();
         stopRecorder();
         if (tts != null) tts.shutdown();
         if (translator != null) translator.close();

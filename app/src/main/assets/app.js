@@ -15,6 +15,7 @@ var state;
 try { state = Logic.restore(JSON.parse(Native.load() || 'null')); } catch (e) { state = Logic.newState(); }
 var STARTER = [].concat.apply([], PACKS.map(function (p) { return p.items; }));
 var byId = {}; STARTER.forEach(function (i) { byId[i.id] = i; });
+REPLIES.forEach(function (q) { [q].concat(q.answers).forEach(function (i) { byId[i.id] = i; }); });
 function item(id) { return byId[id] || state.mine.filter(function (i) { return i.id === id; })[0]; }
 function today() { return Logic.dayOf(new Date()); }
 function save() { if (!Native.save(JSON.stringify(state))) toast('Couldn\'t save. Is your phone storage full?'); }
@@ -57,11 +58,11 @@ function toast(t) { var e = document.getElementById('toast'); e.textContent = t;
 // ---- navigation ----
 var tab = 'today', sub = null, ticker = null; // sub: a screen on top of the tab
 var TABS = [['today', 'Today'], ['listen', 'Listen'], ['packs', 'Sentences'], ['mine', 'My life']];
-var SCREENS = { today: todayView, listen: listenView, packs: packsView, mine: mineView, session: sessionView, pack: packView, add: addView, review: reviewView, player: playerView };
+var SCREENS = { today: todayView, listen: listenView, packs: packsView, mine: mineView, session: sessionView, pack: packView, add: addView, review: reviewView, player: playerView, replies: repliesView, restore: restoreView };
 function draw(keepScroll) {
   clearInterval(ticker); ticker = null;
   var v = document.getElementById('view'), y = v.scrollTop, name = sub ? sub.name : tab;
-  v.className = ['session', 'player'].indexOf(name) >= 0 ? 'full' : '';
+  v.className = ['session', 'player', 'replies'].indexOf(name) >= 0 ? 'full' : '';
   v.replaceChildren.apply(v, [].concat(SCREENS[name](sub || {})).filter(Boolean));
   v.scrollTop = keepScroll ? y : 0;
   document.getElementById('nav').replaceChildren.apply(document.getElementById('nav'), v.className === 'full' ? [] : TABS.map(function (t) {
@@ -72,10 +73,15 @@ function open(name, extra) { sub = Object.assign({ name: name }, extra); draw();
 function close() {
   if (rec) { rec = null; ask('stopRecording'); }
   if (sub && sub.name === 'session') Native.player('stop');
+  stopListening(); Native.hush();
   sub = null; draw();
 }
 window.onBack = function () { if (sub) { close(); return true; } if (tab !== 'today') { tab = 'today'; draw(); return true; } return false; };
-window.onHide = function () { if (rec === 'on') { rec = null; draw(); } };
+window.onHide = function () {
+  if (rec === 'on') { rec = null; draw(); }
+  if (listening) { stopListening(); draw(); }
+  if (sub && sub.name === 'replies' && sub.phase !== 'reveal' && sub.phase !== 'done') { nextRun(); Native.hush(); sub.phase = 'ready'; draw(); }
+};
 window.onShow = function () {
   if (voiceProblem) { voiceProblem = null; voiceAll(); }
   if (!sub && tab === 'today') draw(true); // the day may have changed
@@ -84,12 +90,12 @@ function topBar(title, right) { return h('div', { class: 'top' }, btn('Close', c
 
 // ---- Today ----
 function counts() {
-  var ids = Object.keys(state.progress);
+  var known = Logic.knownIds(state, PACKS), ids = Object.keys(state.progress).filter(function (id) { return known[id]; });
   return { total: STARTER.length + state.mine.length, know: ids.length, say: ids.filter(function (id) { return Logic.canSay(state, id); }).length };
 }
 function meter(label, n, total) { return h('div', { class: 'meter' }, h('div', {}, h('span', {}, label), h('span', {}, n)), h('div', { class: 'bar' }, h('i', { style: 'width:' + (100 * n / total) + '%' }))); }
 function todayView() {
-  var c = counts(), s = Logic.currentSession(state, today()), due = Logic.dueIds(state, today()).length;
+  var c = counts(), s = Logic.currentSession(state, today()), known = Logic.knownIds(state, PACKS), due = Logic.dueIds(state, today()).filter(function (id) { return known[id]; }).length;
   var fresh = s ? s.fresh.length : Logic.pickNew(state, PACKS, state.settings.perDay).length;
   var done = s && s.stage === 'done', body;
   var line = function (label, right, off) { return h('li', { class: off ? 'off' : '' }, h('span', {}, label), h('span', {}, right)); };
@@ -109,17 +115,135 @@ function todayView() {
       }, 'main wide')];
   }
   return [h('h1', {}, done ? 'Klaar voor vandaag' : 'Today'), body,
+    h('h2', {}, 'Quick replies'),
+    h('p', { class: 'soft' }, 'Someone asks you something in Dutch. Answer out loud before the time runs out.'),
+    btn('Answer ' + ROUND + ' questions', startReplies, 'wide'),
     h('h2', {}, 'Your Dutch'),
     meter('I understand', c.know, c.total), meter('I can say from memory', c.say, c.total),
     h('p', { class: 'soft small' }, 'Out of ' + c.total + ' sentences. "Can say" means you got it right two times running, on different days.'),
     h('h2', {}, 'Settings'),
     pick('New sentences a day', state.settings.perDay, [[5, '5'], [10, '10'], [15, '15'], [20, '20'], [30, '30']], setting('perDay')),
-    pick('Dutch voice', state.settings.voice, [['pim', 'Pim'], ['ronnie', 'Ronnie']], function (v) { setting('voice')(v); hear(byId['meet-01']); })
+    pick('Dutch voice', state.settings.voice, [['pim', 'Pim'], ['ronnie', 'Ronnie']], function (v) { setting('voice')(v); hear(byId['meet-01']); }),
+    pick('Time to answer', state.settings.replySecs, [[4, '4 seconds'], [6, '6 seconds'], [10, '10 seconds'], [15, '15 seconds']], setting('replySecs')),
+    Native.canListen() ? [pick('Check my speaking', state.settings.speech === true, [[true, 'On'], [false, 'Off']], setting('speech')), h('p', { class: 'soft small' }, SPEECH_NOTE)]
+      : h('p', { class: 'soft small' }, 'This phone has no speech service, so the app can\'t check your speaking. You can still record yourself.'),
+    h('h2', {}, 'Backup'),
+    h('p', { class: 'soft' }, 'Save your progress and your own sentences to a file. You\'ll need it if you change phones or reinstall the app.'),
+    h('div', { class: 'row' }, btn('Save a copy', saveCopy), btn('Restore a copy', restoreCopy))
   ].flat();
 }
 
+// ---- backup ----
+function saveCopy() {
+  save();
+  var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
+  ask('saveCopy', ['zeg-het-backup-' + d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + '.json'], 600000).then(function (r) {
+    if (r.ok) toast('Backup saved.');
+    else if (r.error !== 'cancelled') toast('Couldn\'t save the backup. Try another folder.');
+  });
+}
+function restoreCopy() {
+  ask('openCopy', [], 600000).then(function (r) {
+    if (r.error) { if (r.error !== 'cancelled') toast('Couldn\'t open that file.'); return; }
+    var b = Logic.readBackup(r.text);
+    if (b.error) toast(b.error === 'newer' ? 'That backup is from a newer version. Update the app first.' : 'That file isn\'t a Zeg het backup.');
+    else open('restore', { backup: b.state });
+  });
+}
+function restoreView(o) {
+  var line = function (s) { return Object.keys(s.progress).length + ' sentences learned, ' + s.mine.length + ' of your own'; };
+  return [topBar(''), h('h1', {}, 'Replace your progress?'),
+    h('p', {}, h('b', {}, 'In the backup: '), line(o.backup)), h('p', {}, h('b', {}, 'On this phone now: '), line(state)),
+    h('p', {}, 'What\'s on this phone now will be gone.'),
+    h('div', { class: 'stack' }, btn('Replace with the backup', function () {
+      Native.player('stop');
+      state.mine.forEach(function (i) { ['nl', 'en'].forEach(function (l) { Native.deleteFile(fileOf(i, l)); }); });
+      var speech = state.settings.speech;
+      state = o.backup; state.settings.speech = speech; // consent belongs to this phone
+      save(); voiceProblem = null; tab = 'today'; close(); toast('Backup restored.'); voiceAll();
+    }, 'main wide'), btn('Keep what I have', close, 'wide'))];
+}
+
+// ---- speech check ----
+var SPEECH_NOTE = 'Checking uses your phone\'s own speech service, which may send your voice to its maker, usually Google.';
+var listening = false, said = null, runNo = 0; // runNo: answers from an earlier card are ignored
+function nextRun() { listening = false; return ++runNo; }
+function stopListening() { if (listening) { nextRun(); Native.hush(); } }
+function speechOn() { return state.settings.speech !== false && Native.canListen(); }
+function speechTrouble(error) {
+  return { silence: 'I didn\'t hear anything clearly. Try again a bit louder.', network: 'The speech service needs internet right now.',
+    language: 'Your phone\'s speech service doesn\'t have Dutch. Download it in the Google app\'s voice settings, or turn checking off.',
+    permission: 'Allow the microphone, then try again.', 'service-permission': 'Allow the microphone for your phone\'s speech service, usually the Google app.' }[error] || 'The speech service isn\'t responding. Try again.';
+}
+function consent(then) {
+  return [h('div', { class: 'mid' }, h('h1', {}, 'Let the app check what you say?'), h('p', {}, 'It shows what it heard and which words were different.'), h('p', { class: 'soft' }, SPEECH_NOTE + ' You can change this later under Today.')),
+    h('div', { class: 'stack' }, btn('Check my speaking', function () { setting('speech')(true); then(); }, 'main wide'), btn('No, I\'ll judge myself', function () { setting('speech')(false); then(); }, 'wide'))];
+}
+function checkedSign(words) {
+  return h('div', { class: 'sign nl', lang: 'nl' }, words.map(function (w, i) { return [i ? ' ' : '', w.ok ? w.text : h('u', {}, w.text)]; }));
+}
+
+// ---- quick replies ----
+var ROUND = 10;
+function startReplies() {
+  Native.player('stop');
+  open('replies', { ids: Logic.pickReplies(state, REPLIES, ROUND), pos: 0, right: 0, phase: 'ready' });
+  if (state.settings.speech !== null || !Native.canListen()) askQuestion();
+}
+function askQuestion() {
+  stopListening();
+  var run = nextRun(), me = sub, q = item(me.ids[me.pos]), c = clip(q, 'nl');
+  me.phase = 'question'; me.heard = null; me.trouble = null; me.text = false; draw(); hear(q);
+  setTimeout(function () { if (run === runNo && sub === me) takeAnswer(me); }, c.ms + 400);
+}
+function takeAnswer(me) {
+  var run = nextRun(), left = state.settings.replySecs * 1000, last = Date.now(), speaking = false;
+  me.phase = 'answer'; draw();
+  var reveal = function () { nextRun(); Native.hush(); me.phase = 'reveal'; draw(); };
+  me.reveal = reveal;
+  if (speechOn()) {
+    listening = true;
+    window.onSpeaking = function () { if (run === runNo) { speaking = true; document.querySelector('.cue').textContent = 'I\'m listening'; } };
+    ask('listen', [], 40000).then(function (r) {
+      if (run !== runNo || sub !== me) return;
+      listening = false;
+      if (r.heard) { me.heard = r.heard[0]; reveal(); }
+      else if (r.error !== 'silence') me.trouble = speechTrouble(r.error); // the clock keeps running, so you can still answer
+    });
+  }
+  ticker = setInterval(function () {
+    if (run !== runNo) return;
+    var now = Date.now(); if (!speaking) left -= now - last; last = now; // no cutting off mid-sentence
+    var bar = document.querySelector('.bar i'); if (bar) bar.style.width = Math.max(0, left / state.settings.replySecs / 10) + '%';
+    if (left <= 0) reveal();
+  }, 100);
+}
+function repliesView(o) {
+  if (state.settings.speech === null && Native.canListen()) return [topBar('Quick replies')].concat(consent(askQuestion));
+  if (o.phase === 'done') return [topBar('Finished'), h('div', { class: 'mid' }, h('h1', {}, 'Goed gedaan!'),
+    h('p', {}, 'You answered ' + o.right + ' of ' + o.ids.length + ' in time.' + (o.right < o.ids.length ? ' The others come first next time.' : ''))),
+    h('div', { class: 'stack' }, btn('Answer ' + ROUND + ' more', startReplies, 'wide'), btn('Done', close, 'main wide'))];
+  var q = item(o.ids[o.pos]), title = topBar('Question ' + (o.pos + 1) + ' of ' + o.ids.length);
+  if (o.phase === 'ready') return [title, h('div', { class: 'mid' }, h('p', { class: 'cue' }, 'Ready for the question?')), btn('Continue', askQuestion, 'main wide')];
+  if (o.phase !== 'reveal') return [title, h('div', { class: 'mid' }, o.text ? nl(q.nl) : h('p', { class: 'soft', style: 'text-align:center' }, 'The question is hidden, so you really have to listen.'),
+    h('p', { class: 'cue' }, o.phase === 'question' ? 'Listen' : 'Answer out loud'), h('div', { class: 'bar' }, h('i', { style: 'width:100%' }))),
+    h('div', { class: 'stack' }, h('div', { class: 'row' }, btn('Hear it again', askQuestion), !o.text && btn('Show question', function (e) {
+      o.text = true; // change only the sign, so the clock keeps running
+      document.querySelector('.mid').firstChild.replaceWith(nl(q.nl)); e.target.remove();
+    })), btn('I\'ve answered', function () { (o.reveal || function () { nextRun(); o.phase = 'reveal'; draw(); })(); }, 'main wide'))];
+  var next = function (ok) { return function () {
+    Logic.gradeReply(state, q.id, ok, Date.now()); save(); if (ok) o.right++;
+    o.reveal = null; Native.hush();
+    if (++o.pos < o.ids.length) askQuestion(); else { o.phase = 'done'; draw(); }
+  }; };
+  return [title, h('div', { class: 'mid' }, h('div', { class: 'signs' }, nl(q.nl), en(q.en)),
+    o.heard && h('p', {}, h('b', {}, 'I heard: '), h('span', { lang: 'nl' }, o.heard)), o.trouble && h('p', { class: 'bad' }, o.trouble),
+    h('div', {}, h('p', { class: 'soft', style: 'margin-bottom:6px' }, 'You could say, for example (tap to hear):'), h('div', { class: 'list' }, q.answers.map(row)))),
+    h('div', { class: 'row' }, btn('Couldn\'t answer', next(false)), btn('I answered', next(true), 'main'))];
+}
+
 // ---- session ----
-var rec = null, shown = false, cardKey = ''; // rec: null | 'on' | 'saved'
+var rec = null, shown = false, cardKey = '', asking = false; // rec: null | 'on' | 'saved'
 function sessionView() {
   var s = state.session, day = s.day;
   if (s.stage === 'learn') return learnView(s, day);
@@ -130,7 +254,7 @@ function sessionView() {
     h('p', {}, s.right ? 'You said ' + s.right + (s.right === 1 ? ' sentence' : ' sentences') + ' from memory' + (n ? '. ' + n + ' took more than one try and will come back tomorrow.' : ', all at the first try.') : 'Nothing is waiting for you today.')),
     btn('Done', close, 'main wide')];
 }
-function once(key, fn) { if (cardKey !== key) { cardKey = key; shown = false; rec = null; fn(); } }
+function once(key, fn) { if (cardKey !== key) { cardKey = key; shown = false; rec = null; said = null; asking = false; stopListening(); fn(); } }
 function learnView(s, day) {
   var c = s.cards[0], it = item(c.id), meet = c.kind === 'meet';
   once(day + c.kind + c.id + s.cards.length, function () { hear(it); });
@@ -160,7 +284,7 @@ function recallView(s, day) {
   var id = s.recall[0], it = item(id);
   once(day + 'r' + id + s.recall.length + s.right + s.missed.length, function () {});
   var mark = function (ok) { return function () { rec = null; cardKey = ''; Logic.answerRecall(state, ok, day); save(); draw(); }; };
-  var recBtn = btn(rec === 'on' ? 'Stop recording' : rec === 'saved' ? 'Record again' : 'Record myself', function () {
+  var recBtn = btn(rec === 'on' ? 'Stop recording' : 'Record myself', function () {
     if (rec === 'on') { stopRec(); return; }
     ask('startRecording').then(function (r) {
       if (r.ok) rec = 'on';
@@ -168,14 +292,28 @@ function recallView(s, day) {
       draw();
     });
   });
-  var show = function () { (rec === 'on' ? stopRec() : Promise.resolve()).then(function () { shown = true; draw(); hear(it); }); };
+  var show = function () { stopListening(); (rec === 'on' ? stopRec() : Promise.resolve()).then(function () { shown = true; draw(); hear(it); }); };
+  var speak = function () {
+    if (state.settings.speech === null) { asking = true; draw(); return; }
+    var run = nextRun(); listening = true; draw();
+    ask('listen', [], 40000).then(function (r) {
+      if (run !== runNo) return;
+      listening = false;
+      if (r.heard) { said = Logic.checkSpeech(it.nl, r.heard); shown = true; draw(); hear(it); }
+      else { draw(); toast(speechTrouble(r.error)); }
+    });
+  };
+  if (asking) return [topBar('From memory')].concat(consent(function () { asking = false; if (speechOn()) speak(); else draw(); }));
+  var cue = rec === 'on' ? 'Recording…' : listening ? 'I\'m listening' : !shown ? 'Say it out loud in Dutch' : !said ? 'Did you say it like this?' : said.ok ? 'That\'s it!' : 'Not quite the same';
   return [topBar('From memory, ' + s.recall.length + ' to go'),
-    h('div', { class: 'mid' }, h('div', { class: 'signs' }, en(it.en, !shown), shown && nl(it.nl)),
-      h('p', { class: 'cue' }, rec === 'on' ? 'Recording…' : shown ? 'Did you say it like this?' : 'Say it out loud in Dutch')),
+    h('div', { class: 'mid' }, h('div', { class: 'signs' }, en(it.en, !shown), shown && (said ? checkedSign(said.words) : nl(it.nl))),
+      h('p', { class: 'cue' }, cue),
+      said && !said.ok && h('p', { style: 'text-align:center' }, h('b', {}, 'I heard: '), h('span', { lang: 'nl' }, said.heard), h('br'), h('span', { class: 'soft small' }, 'The phone can mishear. You decide.'))),
     shown ? h('div', { class: 'stack' },
-      h('div', { class: 'row' }, rec === 'saved' && btn('Hear me', function () { Native.playClip('file:me.m4a', 1); }), btn('Hear Dutch', function () { hear(it); }), btn('Slowly', function () { hear(it, 'nl', 0.7); })),
-      h('div', { class: 'row' }, btn('Missed it', mark(false)), btn('Said it', mark(true), 'main')))
-      : h('div', { class: 'stack' }, recBtn, btn('Show the Dutch', show, 'main wide'))];
+      h('div', { class: 'row' }, rec === 'saved' ? btn('Hear me', function () { Native.playClip('file:me.m4a', 1); }) : recBtn, btn('Hear Dutch', function () { hear(it); }), btn('Slowly', function () { hear(it, 'nl', 0.7); })),
+      h('div', { class: 'row' }, btn('Missed it', mark(false), said && !said.ok ? 'main' : ''), btn('Said it', mark(true), said && !said.ok ? '' : 'main')))
+      : listening ? btn('Cancel', function () { stopListening(); draw(); }, 'wide')
+      : h('div', { class: 'stack' }, speechOn() ? btn('Speak', speak, 'main wide') : recBtn, btn('Show the Dutch', show, speechOn() ? 'wide' : 'main wide'))];
 }
 function stopRec() { return ask('stopRecording').then(function (r) { rec = r.ok ? 'saved' : null; if (!r.ok) toast('That recording was too short.'); draw(); }); }
 
@@ -223,7 +361,7 @@ var MODES = [['recall', 'Say it from memory', 'English, a pause for you, then th
   ['understand', 'With meaning', 'Dutch, English, Dutch. For sentences you don\'t know yet.'], ['review', 'Just listen', 'Only Dutch, one after another. For sentences you already know.']];
 var listen = { from: null, mode: 'recall', loop: false };
 function listenView() {
-  var active = JSON.parse(Native.playerState()).active, learned = Object.keys(state.progress).filter(item);
+  var active = JSON.parse(Native.playerState()).active, known = Logic.knownIds(state, PACKS), learned = Object.keys(state.progress).filter(function (id) { return known[id]; });
   var sources = [];
   if (learned.length) sources.push(['learned', 'What I\'ve learned (' + learned.length + ')']);
   if (state.mine.length) sources.push(['mine', 'My life (' + state.mine.length + ')']);

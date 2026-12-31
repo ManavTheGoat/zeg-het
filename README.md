@@ -14,13 +14,15 @@ Download the APK from the [latest release](../../releases/latest), open it on yo
 - **Listen:** hands-free practice with the screen off. English, a pause for you to speak, then the Dutch.
 - **Sentences:** 300 everyday sentences in 15 packs, with two Dutch voices.
 - **My life:** add the things you really say. They are translated on your phone, or you can paste pairs from any AI chat.
-- **Record yourself** and compare with the Dutch voice.
+- **Speech check:** say a sentence and see which words your phone heard differently. Or record yourself and compare with the Dutch voice.
+- **Quick replies:** hear one of 40 everyday questions and answer out loud before the time runs out.
+- **Backup:** save your progress and own sentences to a file, and restore them on another phone.
 
-Your progress and recordings are stored on your phone. If Android backup is on, your progress (not recordings) is included in it. Translation uses Google ML Kit: it downloads its Dutch model once, translates on the phone, and may send Google usage diagnostics.
+Your progress and recordings are stored on your phone. If Android backup is on, your progress (not recordings) is included in it. The speech check is optional and asks first: it uses your phone's own speech service, which may send your voice to its maker (usually Google). Translation uses Google ML Kit: it downloads its Dutch model once, translates on the phone, and may send Google usage diagnostics.
 
 ## Help wanted: native Dutch speakers
 
-The sentences were written with AI and **have not been checked by a native speaker**. If something sounds odd, open an issue or correct [`content/sentences.txt`](content/sentences.txt). That's the most useful contribution you can make, and you don't need to code. More packs are welcome too.
+The sentences were written with AI and **have not been checked by a native speaker**. If something sounds odd, open an issue or correct [`content/sentences.txt`](content/sentences.txt) or [`content/replies.txt`](content/replies.txt). That's the most useful contribution you can make, and you don't need to code. More packs are welcome too.
 
 ## Build
 
@@ -35,9 +37,11 @@ Both builds are signed with your own `~/.android/debug.keystore`, so a build of 
 | Where | What |
 |---|---|
 | `content/sentences.txt` | All sentences: `English \| Dutch` |
+| `content/replies.txt` | Quick-reply questions and example answers: `Dutch \| English` |
 | `app/src/main/assets/logic.js` | Learning rules, no phone code |
 | `app/src/main/assets/app.js` | Screens |
 | `app/src/main/java/` | Audio player, recording, voice, translation |
+| `app/src/debug/` | A stand-in speech service for emulators, not in the released app |
 | `tools/` | Makes and checks the audio |
 
 ### Changing sentences

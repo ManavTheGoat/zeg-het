@@ -13,7 +13,7 @@ var Logic = (function () {
   }
 
   function newState() {
-    return { v: 1, progress: {}, mine: [], session: null, queue: null, nextId: 1, settings: { voice: 'pim', perDay: 10, reps: 3, speed: 1, pause: 1, focus: null } };
+    return { app: 'zeg-het', v: 1, progress: {}, replies: {}, mine: [], session: null, queue: null, nextId: 1, settings: { voice: 'pim', perDay: 10, reps: 3, speed: 1, pause: 1, focus: null, speech: null, replySecs: 6 } };
   }
 
   // Fill in anything a saved file from an older version lacks.
@@ -61,6 +61,14 @@ var Logic = (function () {
       .sort(function (a, b) { return state.progress[a].due - state.progress[b].due || state.progress[a].box - state.progress[b].box; });
   }
 
+  // Progress can mention sentences this version doesn't have; those are kept but never shown.
+  function knownIds(state, packs) {
+    var ids = {};
+    packs.forEach(function (p) { p.items.forEach(function (i) { ids[i.id] = true; }); });
+    state.mine.forEach(function (i) { ids[i.id] = true; });
+    return ids;
+  }
+
   // Stage 1 cards: five with the English shown, then the same five without it.
   function learnCards(ids) {
     var out = [];
@@ -74,7 +82,8 @@ var Logic = (function () {
 
   function startSession(state, packs, today, extra) {
     var fresh = pickNew(state, packs, extra === undefined ? state.settings.perDay : extra);
-    var due = dueIds(state, today).slice(0, RECALL_CAP);
+    var known = knownIds(state, packs);
+    var due = dueIds(state, today).filter(function (id) { return known[id]; }).slice(0, RECALL_CAP);
     state.session = {
       day: today, fresh: fresh, stage: 'learn', cards: learnCards(fresh),
       recall: due.concat(fresh), total: due.length + fresh.length, right: 0, missed: []
@@ -180,7 +189,103 @@ var Logic = (function () {
       .map(function (s) { return s.trim(); }).filter(function (s) { return /[a-z0-9]/i.test(s); });
   }
 
-  return { dayOf: dayOf, newState: newState, restore: restore, introduce: introduce, grade: grade, canSay: canSay,
+  // ---- speech check ----
+  var SMALL = 'nul een twee drie vier vijf zes zeven acht negen tien elf twaalf dertien veertien vijftien zestien zeventien achttien negentien twintig'.split(' ');
+  // Forms that sound alike or mean the same; the phone picks one at random.
+  var SAME = { jij: 'je', wij: 'we', zij: 'ze', mij: 'me', "'t": 'het', "m'n": 'mijn', "z'n": 'zijn', "'n": 'een', ok: 'oke' };
+  function words(text) {
+    return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019`]/g, "'")
+      .split(/[^a-z0-9']+/).map(function (w) {
+        if (SAME[w]) return SAME[w];
+        w = w.replace(/'/g, '');
+        return /^\d+$/.test(w) && SMALL[+w] ? SMALL[+w] : SAME[w] || w;
+      }).filter(Boolean);
+  }
+
+  // Compare what the phone heard with the sentence. alternatives: its guesses, best first.
+  // Returns { ok, heard, words: [{ text, ok }] }.
+  function checkSpeech(sentence, alternatives) {
+    var shown = sentence.split(/\s+/).filter(function (w) { return words(w).length; });
+    var want = [];  // one entry per comparable word, pointing at the shown word
+    shown.forEach(function (w, i) { words(w).forEach(function (k) { want.push({ k: k, i: i }); }); });
+    var best = null;
+    alternatives.forEach(function (alt) {
+      var got = sameSplits(words(alt), want.map(function (w) { return w.k; }));
+      var hit = commonWords(want.map(function (w) { return w.k; }), got);
+      var score = hit.filter(Boolean).length - Math.max(0, got.length - hit.filter(Boolean).length);
+      if (!best || score > best.score) best = { score: score, heard: alt, hit: hit, extra: got.length - hit.filter(Boolean).length };
+    });
+    var bad = {};
+    want.forEach(function (w, n) { if (!best || !best.hit[n]) bad[w.i] = true; });
+    return { ok: !!best && !best.extra && !Object.keys(bad).length, heard: best ? best.heard : '',
+      words: shown.map(function (w, i) { return { text: w, ok: !bad[i] }; }) };
+  }
+
+  // "wifi wachtwoord" for "wifiwachtwoord", and the other way round, is a spelling matter.
+  function sameSplits(got, want) {
+    var out = [];
+    for (var i = 0; i < got.length; i++) {
+      var pair = got[i] + (got[i + 1] || '');
+      if (i + 1 < got.length && want.indexOf(pair) >= 0 && want.indexOf(got[i]) < 0) { out.push(pair); i++; continue; }
+      var cut = -1;
+      for (var j = 0; j + 1 < want.length; j++) if (want[j] + want[j + 1] === got[i]) cut = j;
+      if (cut >= 0 && want.indexOf(got[i]) < 0) out.push(want[cut], want[cut + 1]); else out.push(got[i]);
+    }
+    return out;
+  }
+
+  // Which wanted words were heard, in order (longest common subsequence).
+  function commonWords(a, b) {
+    var t = [], i, j, hit = a.map(function () { return false; });
+    for (i = a.length; i >= 0; i--) for (t[i] = [], j = b.length; j >= 0; j--)
+      t[i][j] = i === a.length || j === b.length ? 0 : a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+    for (i = 0, j = 0; i < a.length && j < b.length;) {
+      if (a[i] === b[j]) { hit[i] = true; i++; j++; } else if (t[i + 1][j] >= t[i][j + 1]) i++; else j++;
+    }
+    return hit;
+  }
+
+  // ---- quick replies ----
+  // Missed ones first, then new ones in order, then the ones answered longest ago.
+  function pickReplies(state, all, n) {
+    var rank = function (q) { var r = state.replies[q.id]; return !r ? 1 : r.ok ? 2 : 0; };
+    return all.map(function (q, i) { return { q: q, i: i, r: rank(q), last: (state.replies[q.id] || {}).last || 0 }; })
+      .sort(function (a, b) { return a.r - b.r || a.last - b.last || a.i - b.i; })
+      .slice(0, n).map(function (x) { return x.q.id; });
+  }
+  function gradeReply(state, id, ok, now) { state.replies[id] = { ok: ok, last: now }; }
+
+  // ---- backup ----
+  // Returns { state } or { error: 'not-a-backup' | 'newer' }. Never trusts the file's contents.
+  function readBackup(text) {
+    var o, isObj = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
+    try { o = JSON.parse(text); } catch (e) { return { error: 'not-a-backup' }; }
+    if (!isObj(o) || !isObj(o.progress) || !Array.isArray(o.mine) || typeof o.v !== 'number') return { error: 'not-a-backup' };
+    if (o.v > 1) return { error: 'newer' };
+    var s = newState(), max = 0, base = newState().settings;
+    Object.keys(o.progress).forEach(function (id) {
+      var p = o.progress[id];
+      if (isObj(p) && Number.isInteger(p.box) && p.box >= 0 && Number.isInteger(p.due))
+        s.progress[id] = { box: Math.min(p.box, MAX_BOX), due: p.due, last: Number.isInteger(p.last) ? p.last : null, u: true };
+    });
+    o.mine.forEach(function (i) {
+      if (!isObj(i) || !/^m\d+$/.test(i.id) || typeof i.en !== 'string' || typeof i.nl !== 'string' || !i.nl.trim()) return;
+      if (s.mine.some(function (x) { return x.id === i.id; })) return;
+      max = Math.max(max, +i.id.slice(1));
+      s.mine.push({ id: i.id, topic: String(i.topic || 'Myself'), en: i.en, nl: i.nl }); // audio is made again
+    });
+    s.nextId = max + 1;
+    if (isObj(o.replies)) Object.keys(o.replies).forEach(function (id) {
+      var r = o.replies[id]; if (isObj(r)) s.replies[id] = { ok: !!r.ok, last: Number(r.last) || 0 };
+    });
+    if (isObj(o.settings)) Object.keys(base).forEach(function (k) {
+      if (base[k] !== null && typeof o.settings[k] === typeof base[k]) s.settings[k] = o.settings[k];
+    });
+    if (s.settings.voice !== 'ronnie') s.settings.voice = 'pim';
+    return { state: s };
+  }
+
+  return { knownIds: knownIds, checkSpeech: checkSpeech, pickReplies: pickReplies, gradeReply: gradeReply, readBackup: readBackup, dayOf: dayOf, newState: newState, restore: restore, introduce: introduce, grade: grade, canSay: canSay,
     pickNew: pickNew, dueIds: dueIds, startSession: startSession, currentSession: currentSession, repeatIds: repeatIds,
     answerCard: answerCard, finishRepeat: finishRepeat, answerRecall: answerRecall, removeMine: removeMine,
     buildQueue: buildQueue, parsePairs: parsePairs, splitSentences: splitSentences, RECALL_CAP: RECALL_CAP };

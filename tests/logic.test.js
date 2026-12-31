@@ -83,10 +83,55 @@ test('damaged or old saved data still loads', () => {
   assert.equal(s.settings.perDay, 5); assert.equal(s.settings.voice, 'pim'); assert.deepEqual(s.mine, []);
 });
 test('content: 300 unique sentences, every clip present and a sensible length', () => {
-  const items = require(path.join(A, 'data.js')).flatMap(p => p.items);
+  const items = require(path.join(A, 'data.js')).PACKS.flatMap(p => p.items);
   assert.equal(items.length, 300); assert.equal(new Set(items.map(i => i.id)).size, 300);
   for (const i of items) for (const v of ['pim', 'ronnie', 'en']) {
     assert.ok(fs.statSync(path.join(A, 'audio', v, i.id + '.ogg')).size > 500, v + i.id);
     assert.ok(i.ms[v] > 300 && i.ms[v] < 9000, `${v} ${i.id} ${i.ms[v]}`);
   }
+});
+
+const heard = (want, ...alts) => L.checkSpeech(want, alts);
+test('speech check: accepts spelling differences, not different words', () => {
+  for (const [want, got] of [['Hoi, hoe gaat het?', 'hoi hoe gaat het'], ['Ik sta om zeven uur op.', 'ik sta om 7 uur op'], ['Ik heb één zus.', 'Ik heb een zus'],
+    ['Wat is het wifiwachtwoord?', 'wat is het wifi wachtwoord'], ['Kun je het licht aandoen?', 'kun je het licht aan doen'], ['Welke dag is het?', "welke dag is 't"],
+    ['Ik ga naar huis.', 'ik ga naarhuis'], ['Waar woon je?', 'waar woon jij'], ['Het is te pittig voor mij.', 'het is te pittig voor me']])
+    assert.ok(heard(want, got).ok, want + ' <- ' + got);
+  const r = heard('Ik kan morgen komen.', 'ik kan morgen niet komen'); assert.equal(r.ok, false); // an extra "niet" flips the meaning
+  assert.deepEqual(heard('Ik heb honger.', 'ik heb hoger').words.map(w => w.ok), [true, true, false]);
+  assert.deepEqual(heard('Ik ben moe.', 'moe ben ik').ok, false);
+});
+test('speech check: uses the best guess and survives nothing', () => {
+  assert.equal(heard('Ik ben moe.', 'ik ben moet', 'ik ben moe').heard, 'ik ben moe');
+  assert.equal(heard('Ik ben moe.').ok, false); assert.equal(heard('Ik ben moe.', '').words.length, 3);
+});
+test('speech check: every sentence matches itself', () => {
+  const D = require(path.join(A, 'data.js'));
+  for (const i of [...D.PACKS.flatMap(p => p.items), ...D.REPLIES]) assert.ok(heard(i.nl, i.nl.toLowerCase().replace(/[.,!?]/g, '')).ok, i.nl);
+});
+test('quick replies: missed first, then new, then oldest', () => {
+  const s = L.newState(), all = ['a', 'b', 'c', 'd'].map(id => ({ id }));
+  L.gradeReply(s, 'a', true, 5); L.gradeReply(s, 'b', true, 3); L.gradeReply(s, 'd', false, 9);
+  assert.deepEqual(L.pickReplies(s, all, 9), ['d', 'c', 'b', 'a']); assert.equal(L.pickReplies(s, all, 2).length, 2);
+});
+test('backup: round trip keeps progress, own sentences and settings', () => {
+  const s = L.newState(); L.grade(s, 'a1', true, 3); s.mine.push({ id: 'm7', topic: 'Hobbies', en: 'e', nl: 'n', ms: { nl: 9 } }); s.settings.perDay = 20; L.gradeReply(s, 'reply-01', true, 4);
+  const r = L.readBackup(JSON.stringify(s)).state;
+  assert.deepEqual(r.progress, s.progress); assert.deepEqual(r.replies, s.replies); assert.equal(r.settings.perDay, 20);
+  assert.equal(r.nextId, 8); assert.equal(r.mine[0].ms, undefined);
+});
+test('backup: wrong, newer and damaged files', () => {
+  for (const t of ['', 'hello', '[]', 'null', '{}', '{"v":1,"progress":[],"mine":[]}']) assert.equal(L.readBackup(t).error, 'not-a-backup', t);
+  assert.equal(L.readBackup('{"v":2,"progress":{},"mine":[]}').error, 'newer');
+  const s = L.readBackup(JSON.stringify({ v: 1, progress: { a: null, b: { box: 99, due: 4 }, c: { box: 'x', due: 1 } }, mine: [{ id: '../x', en: 'a', nl: 'b' }, 5], settings: { perDay: 'many', voice: 'zzz' } })).state;
+  assert.deepEqual(Object.keys(s.progress), ['b']); assert.equal(s.progress.b.box, 6); assert.deepEqual(s.mine, []);
+  assert.equal(s.settings.perDay, 10); assert.equal(s.settings.voice, 'pim');
+});
+test('progress for a sentence that no longer exists is not asked', () => {
+  const s = L.newState(); L.grade(s, 'gone', false, 1); L.startSession(s, packs, 5, 0); assert.equal(s.session.stage, 'done');
+});
+test('content: 40 questions with answers and audio in both voices', () => {
+  const R = require(path.join(A, 'data.js')).REPLIES; assert.equal(R.length, 40);
+  for (const q of R) { assert.equal(q.answers.length, 2, q.nl);
+    for (const i of [q, ...q.answers]) for (const v of ['pim', 'ronnie']) { assert.ok(i.ms[v] > 300 && i.ms[v] < 9000); assert.ok(fs.existsSync(path.join(A, 'audio', v, i.id + '.ogg'))); } }
 });
